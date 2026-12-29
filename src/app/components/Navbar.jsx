@@ -109,7 +109,7 @@ const Navbar = () => {
     }, []);
 
     return (
-        <div className="sticky top-0 z-50">
+        <div className="sticky top-0 z-50" data-link-location="navbar">
             {/* Upper navbar */}
             <div className='bg-primary'>
                 <Container>
