@@ -5,6 +5,7 @@ import Image from 'next/image';
 import emailjs from '@emailjs/browser';
 
 import Container from "./Container";
+import { trackEvent } from "../../lib/analytics";
 
 const Contact = () => {
     const [formData, setFormData] = useState({
@@ -118,6 +119,11 @@ const Contact = () => {
                 process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
             );
             
+            trackEvent('generate_lead', {
+                form_name: 'contact_form',
+                service: formData.service
+            });
+
             setSubmitStatus('success');
             setFormData({
                 firstName: '',

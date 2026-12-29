@@ -4,6 +4,7 @@ import { Montserrat, Comfortaa, Rubik } from 'next/font/google';
 
 import { ThemeProvider } from '../util/ThemeProvider';
 import StructuredData from './components/StructuredData';
+import ContactClickTracker from './components/ContactClickTracker';
 
 // Initialize the fonts
 const montserrat = Montserrat({
@@ -115,6 +116,7 @@ export default function RootLayout({ children }) {
                 <ThemeProvider>
                     {children}
                 </ThemeProvider>
+                <ContactClickTracker />
                 {process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_GA_TRACKING_ID && (
                     <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_TRACKING_ID} />
                 )}
