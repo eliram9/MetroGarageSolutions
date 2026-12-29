@@ -64,8 +64,8 @@ const Hero = () => {
                 <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-[#002C8C] to-transparent" aria-hidden="true"></div>
 
                 <header className='relative text-white'>
-                    <h1 id="hero-heading" className='text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-light'>
-                        <span className="sr-only">Metro Garage Solutions - </span>GARAGE DOORS
+                    <h1 id="hero-heading" className='text-2xl sm:text-3xl md:text-4xl font-light text-balance'>
+                        <span className="sr-only">Metro Garage Solutions - </span>Garage Door Repair &amp; Installation in Rockville, MD
                     </h1>
                     <div className='h-[100px]' aria-live="polite">
                         <HeroText />
