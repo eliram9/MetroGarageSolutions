@@ -203,3 +203,13 @@ textarea:-webkit-autofill:active {
     @apply disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100;
   }
 }
+
+/* Hero height, rounded to whole pixels. A fractional height (70vh = 576.1px)
+   makes Chrome count the hero video as slightly larger than the poster behind
+   it, which moves LCP from the poster to the late-loading video. */
+.hero-min-h { --hero-h: 70vh; min-height: var(--hero-h); }
+@media (min-width: 640px) { .hero-min-h { --hero-h: 75vh; } }
+@media (min-width: 768px) { .hero-min-h { --hero-h: 80vh; } }
+@supports (height: round(down, 1px, 1px)) {
+  .hero-min-h { min-height: round(down, var(--hero-h), 1px); }
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { getImageProps } from 'next/image';
 import HeroText from './HeroText';
 import Container from './Container';
@@ -17,6 +17,8 @@ const Hero = () => {
     const [isMobile, setIsMobile] = useState(null);
     const [pageLoaded, setPageLoaded] = useState(false);
     const [reducedMotion, setReducedMotion] = useState(false);
+    const [posterSrc, setPosterSrc] = useState(null);
+    const posterRef = useRef(null);
 
     useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -37,11 +39,16 @@ const Hero = () => {
     // Start the video download only after the page has loaded so the
     // multi-MB file doesn't compete with text, fonts, and CSS
     useEffect(() => {
-        if (document.readyState === 'complete') {
+        const onLoad = () => {
+            // Reuse the exact file the browser picked for the poster <img>,
+            // so the video's poster comes from cache
+            setPosterSrc(posterRef.current?.currentSrc || null);
             setPageLoaded(true);
+        };
+        if (document.readyState === 'complete') {
+            onLoad();
             return;
         }
-        const onLoad = () => setPageLoaded(true);
         window.addEventListener('load', onLoad);
         return () => window.removeEventListener('load', onLoad);
     }, []);
@@ -55,28 +62,39 @@ const Hero = () => {
             : '/images/hero_video_desktop.mp4';
 
     return (
-        <section className='relative min-h-[70vh] sm:min-h-[75vh] md:min-h-[80vh] py-6 flex items-center overflow-hidden font-rubik' aria-labelledby="hero-heading">
-            {/* Poster is in the server HTML and stays underneath the video */}
-            <picture>
-                <source media="(min-width: 768px)" srcSet={desktopPoster.srcSet} sizes={desktopPoster.sizes} />
-                <img {...mobilePoster} alt="" aria-hidden="true" className="object-cover" />
-            </picture>
+        <section className='relative hero-min-h py-6 flex items-center overflow-hidden font-rubik' aria-labelledby="hero-heading">
+            {/* Poster is in the server HTML and stays underneath the video. Both fill
+                the same box so the video never outsizes the poster as LCP candidate */}
+            <div className="absolute inset-0 overflow-hidden">
+                <picture>
+                    <source media="(min-width: 768px)" srcSet={desktopPoster.srcSet} sizes={desktopPoster.sizes} />
+                    <img
+                        {...mobilePoster}
+                        ref={posterRef}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 h-full w-full object-cover"
+                        onLoad={(e) => setPosterSrc(e.currentTarget.currentSrc)}
+                    />
+                </picture>
 
-            {videoSrc && (
-                <video
-                    key={videoSrc}
-                    className={`absolute top-0 left-0 w-full h-full object-cover transition-opacity duration-500 ${videoLoaded ? 'opacity-100' : 'opacity-0'}`}
-                    src={videoSrc}
-                    preload="none"
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    aria-hidden="true"
-                    onLoadedData={() => setVideoLoaded(true)}
-                    onCanPlay={() => setVideoLoaded(true)}
-                />
-            )}
+                {videoSrc && (
+                    <video
+                        key={videoSrc}
+                        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${videoLoaded ? 'opacity-100' : 'opacity-0'}`}
+                        src={videoSrc}
+                        poster={posterSrc || undefined}
+                        preload="none"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        aria-hidden="true"
+                        onLoadedData={() => setVideoLoaded(true)}
+                        onCanPlay={() => setVideoLoaded(true)}
+                    />
+                )}
+            </div>
 
             <Container>
                 <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-[#002C8C] to-transparent" aria-hidden="true"></div>
